@@ -1,6 +1,6 @@
 # Future jobs
 
-Future jobs are any job with a `RunAfter` later than right now. Future jobs are any jobs that should be be executed immediately. These can be newly queued jobs, or jobs that need to be retried due to failure. 
+Future jobs are any job with a `RunAfter` later than right now/should not be be executed immediately. These can be newly queued jobs, or jobs that need to be retried due to failure. 
 
 New items are added to the future jobs queue during the following scenarios:
 - System startup: all jobs with a future `RunAfter` 
