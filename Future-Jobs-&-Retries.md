@@ -1,15 +1,11 @@
 # Future jobs
 
-Future jobs are any job with a `RunAfter` later than right now. Future jobs are implemented as a priority queue backed by a database table.
+Future jobs are any job with a `RunAfter` later than right now. Future jobs are any jobs that should be be executed immediately. These can be newly queued jobs, or jobs that need to be retried due to failure. 
 
 New items are added to the future jobs queue during the following scenarios:
-- System startup
-- When new jobs are added with a future RunAfter date
+- System startup: all jobs with a future `RunAfter` 
+- When new jobs are added with a future `RunAfter` date
 - When errors occur when handling normally scheduled jobs
-
-The purpose of the priority queue is twofold
-1. To ensure that top priority is given to jobs with the nearest due time
-2. So that the system can dedicate a finite set of goroutines to handling future jobs with millisecond precision without hammering the database
 
 ## Adding jobs
 
@@ -17,26 +13,19 @@ Jobs may get added to the future jobs queue through multiple paths
 
 ### A job is `Enqueued()` with a `RunAfter` > now
 
-- The job is added to the worker's FutureJob priority queue
+- The job is added to the worker's internal state to be watched for later execution
 - The job is inserted into the jobs table
 
 ### During system startup
 
-- All jobs with `RunAfter` > now are added to `FutureJobs`
+- All jobs with `RunAfter` > now are added to the worker's internal state and monitored for later execution
 
-### A worker's Handler.Handle() raises an error
+### A Handler's `Handle()` raises an error
 
 - Exponential backoff is calculated
 - Job is updated with `RunAfter` set to the backoff, and `error` set
-- Job is added to the FutureJob priority queue
+- Job is added to the worker's internal state and monitored for later execution 
 
-## Listening for jobs
+## Processing future jobs
 
-A set of `N` goroutines are dedicated to peeking into the queue to check whether the top item is eligible to be scheduled.
-
-Inside of a database transaction...
-
-1. The item is popped off the queue
-2. The goroutine issues a `NOTIFY()` with the ID of the job
-3. The transaction is committed
-4. If any errors occur, the item is pushed back on the queue with top priority
+Every worker checks the jobs queue table for future jobs at startup and adds them to the worker's internal state. When any job in the worker's internal state has a future job due within the next 30 seconds, a goroutine is dedicated to monitoring the job's due timer and notifies all workers that the job is ready to be processed. When future jobs are made eligible to be processed, they're removed from the worker's internal state, relying solely on the `neoq_jobs` table for persistence. 
