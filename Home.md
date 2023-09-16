@@ -9,5 +9,6 @@ _This documentation is a work in progress. Refer to the project [README](https:/
 
 **Overview**
 
+- [Getting Started](https://github.com/acaloiaro/neoq/wiki/Getting-Started)
 - [Terminology and Concepts](https://github.com/acaloiaro/neoq/wiki/Terminology-and-Concepts)
 
