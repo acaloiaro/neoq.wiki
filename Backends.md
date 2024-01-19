@@ -30,7 +30,7 @@ The memory backend is intended for jobs that do not require any queue durabuilit
 
 The in-memory backend has no additional configuration options.  
 
-##### Postgres Backend 
+#### Postgres Backend 
 
 The Postgres backend is a great option for applications that already use Postgres as a data store. Because Postgres is a general purpose RDBMs, enqueing jobs on the Postgres backend may be much slower than both the Redis and Memory backends. However, if your application queues fewer than dozens of jobs per second, this is likely a viable option for you.
 
